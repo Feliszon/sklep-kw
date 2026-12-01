@@ -24,6 +24,28 @@ Cykl zamówienia: złożenie zamówienia od razu rezerwuje towar (stan maleje). 
 webhook P24. Zamówienie nieopłacone w ciągu 30 minut jest anulowane, a towar wraca na stan. Anulowanie
 w panelu też zwraca towar.
 
+## Ścianka (SprayWall Składowa)
+
+Kalendarz i rezerwacja wejść: `/scianka`, panel: `/admin/scianka` (rezerwacje dnia, zamykanie slotów, kod do skrytki)
+i `/admin/scianka/karnety`.
+
+| Element | Gdzie |
+|---|---|
+| Grafik slotów, cena, limit osób, bufory czasowe | `src/lib/wall-config.js` |
+| Rezerwacje, limit miejsc, karnety, lista rezerwowa | `src/lib/wall.js`, baza `wall/` |
+| Kod do skrytki | `src/lib/lock.js` (teraz: jeden kod ustawiany w panelu) |
+| Płatności P24 | webhook `/api/scianka/p24/webhook` (osobny od sklepu) |
+| Maile | `src/lib/wall-mailer.js` |
+| Zasady korzystania | `src/app/scianka/zasady` (projekt do zatwierdzenia przez klub) |
+
+Cykl rezerwacji: rezerwacja od razu blokuje miejsce (limit pilnuje transakcja w bazie). Trzeba ją opłacić przez P24
+albo potwierdzić karnetem (link na e-mail z karnetu). Nieopłacona przepada 10 min po starcie slotu, a miejsce wraca
+do puli i dostaje je lista rezerwowa. Kod do skrytki widać na stronie rezerwacji od 15 min przed startem do 15 min
+po końcu slotu. Link do rezerwacji jest podpisany `ADMIN_SESSION_SECRET` - zmiana sekretu unieważnia wysłane linki.
+
+Opłacone wejście można odwołać do 2 h przed startem. Zwrot robi się ręcznie w panelu P24 (przychodzi mail na
+`WALL_NOTIFY_EMAIL` / `SHOP_NOTIFY_EMAIL`).
+
 Test połączenia z kontem sandbox P24: `node --env-file=.env.local scripts/p24-sandbox-test.mjs`.
 
 ## Wdrożenie (checklista)
@@ -61,3 +83,6 @@ ale maile nie są wysyłane, tylko logowane.
 - [ ] zamówienie online za niską kwotę → status „Opłacone”, stan magazynu zmniejszony
 - [ ] anulowanie w panelu → towar wraca na stan
 - [ ] dodanie produktu ze zdjęciem z telefonu
+- [ ] ścianka: ustaw kod w `/admin/scianka`, zarezerwuj slot, opłać niską kwotą → status „Potwierdzona”, mail z linkiem
+- [ ] ścianka: dodaj karnet na swój e-mail, zarezerwuj, „Weryfikuj karnet” → link w mailu potwierdza wejście
+- [ ] ścianka: odwołanie opłaconego wejścia → mail o zwrocie na adres klubu

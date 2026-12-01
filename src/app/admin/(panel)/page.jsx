@@ -1,12 +1,20 @@
 import Link from "next/link";
 import { getAllProducts, getCategories } from "@/lib/shop-store";
 import { listOrders } from "@/lib/orders";
+import { listBookingsForDate } from "@/lib/wall";
+import { warsawDate } from "@/lib/wall-config";
 
 const LOW_STOCK_THRESHOLD = 2;
 
 export default async function AdminDashboardPage() {
-  const [products, categories, orders] = await Promise.all([getAllProducts(), getCategories(), listOrders()]);
+  const [products, categories, orders, wallToday] = await Promise.all([
+    getAllProducts(),
+    getCategories(),
+    listOrders(),
+    listBookingsForDate(warsawDate()),
+  ]);
   const ordersToHandle = orders.filter((o) => ["paid", "cash_pending", "payment_error"].includes(o.status)).length;
+  const wallConfirmedToday = wallToday.filter((b) => b.status === "confirmed").length;
 
   const totalVariants = products.reduce((sum, p) => sum + p.variants.length, 0);
   const outOfStock = [];
@@ -32,8 +40,9 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         <StatCard label="Zamówienia do realizacji" value={ordersToHandle} href="/admin/zamowienia" />
+        <StatCard label="Ścianka - wejścia dziś" value={wallConfirmedToday} href="/admin/scianka" />
         <StatCard label="Produkty" value={products.length} href="/admin/produkty" />
         <StatCard label="Kategorie" value={categories.length} href="/admin/kategorie" />
         <StatCard label="Warianty" value={totalVariants} />

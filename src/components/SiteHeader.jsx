@@ -47,19 +47,25 @@ export default function SiteHeader() {
             <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.25em] text-neutral-500">
               Klub Wysokogórski
             </span>
-            <span className="font-[family-name:var(--font-display)] text-lg font-semibold uppercase tracking-wide text-black">
+            <span className="font-[family-name:var(--font-display)] text-base font-semibold uppercase tracking-wide text-black sm:text-lg">
               Sklep w Poznaniu
             </span>
           </span>
         </Link>
 
-        <nav className="flex items-center gap-6">
+        <nav className="flex items-center gap-3 sm:gap-6">
           <NavLink href="/sklep">Sklep</NavLink>
+          <NavLink href="/scianka">Ścianka</NavLink>
           <Link
             href="/koszyk"
-            className="group flex items-center gap-2 rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-sm font-semibold uppercase tracking-wide text-black transition-all hover:border-black hover:shadow-sm"
+            aria-label="Koszyk"
+            className="group flex items-center gap-2 rounded-full border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold uppercase tracking-wide text-black transition-all hover:border-black hover:shadow-sm sm:px-4"
           >
-            Koszyk
+            <svg className="sm:hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M6 7h12l-1 13H7L6 7Z" />
+              <path d="M9 7a3 3 0 0 1 6 0" />
+            </svg>
+            <span className="hidden sm:inline">Koszyk</span>
             <span
               className="flex h-5 min-w-5 items-center justify-center rounded-full px-1 font-[family-name:var(--font-mono)] text-xs font-bold text-white transition-transform group-hover:scale-110"
               style={{ backgroundColor: KW_GREEN }}

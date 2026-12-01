@@ -29,6 +29,12 @@ export default async function AdminPanelLayout({ children }) {
                 Zamówienia
               </Link>
               <Link
+                href="/admin/scianka"
+                className="text-sm font-semibold uppercase tracking-wide text-neutral-400 transition hover:text-white"
+              >
+                Ścianka
+              </Link>
+              <Link
                 href="/admin/produkty"
                 className="text-sm font-semibold uppercase tracking-wide text-neutral-400 transition hover:text-white"
               >

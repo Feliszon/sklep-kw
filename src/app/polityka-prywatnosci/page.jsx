@@ -5,7 +5,7 @@ export const metadata = { title: "Polityka prywatności", description: "Zasady p
 
 export default function PolitykaPrywatnosciPage() {
   return (
-    <LegalPage title="Polityka prywatności" updated="17 października 2026 r.">
+    <LegalPage title="Polityka prywatności" updated="1 grudnia 2026 r.">
       <h2>1. Administrator danych</h2>
       <p>
         Administratorem Twoich danych osobowych jest {SELLER.name}, {SELLER.street}, {SELLER.postalCity}, KRS {SELLER.krs}, NIP {SELLER.nip}.
@@ -17,6 +17,14 @@ export default function PolitykaPrywatnosciPage() {
         <li>
           <strong>Realizacja zamówienia</strong> - imię i nazwisko, adres e-mail, telefon, adres dostawy lub kod paczkomatu,
           treść zamówienia. Podstawa: niezbędność do zawarcia i wykonania umowy (art. 6 ust. 1 lit. b RODO).
+        </li>
+        <li>
+          <strong>Rezerwacja wejść na ściankę</strong> - imię i nazwisko, adres e-mail, opcjonalnie telefon, termin wejścia,
+          status płatności lub karnetu. Podstawa: niezbędność do zawarcia i wykonania umowy (art. 6 ust. 1 lit. b RODO).
+          Jeśli wyrazisz na to zgodę przy rezerwacji, Twoje imię i inicjał nazwiska (np. „Jan K.”) będą widoczne w publicznym
+          kalendarzu. Podstawa: zgoda (art. 6 ust. 1 lit. a RODO), którą możesz w każdej chwili wycofać, pisząc na adres
+          podany wyżej - nie wpływa to na zgodność z prawem wcześniejszego wyświetlania. Na listę rezerwową zapisujemy imię
+          i e-mail wyłącznie po to, by powiadomić Cię o zwolnionym miejscu; po wysłaniu powiadomienia wpis jest usuwany.
         </li>
         <li>
           <strong>Obowiązki prawne</strong> - przechowywanie dokumentacji sprzedaży i rozliczeń, obsługa reklamacji i odstąpień.
@@ -50,7 +58,8 @@ export default function PolitykaPrywatnosciPage() {
       <h2>4. Jak długo przechowujemy dane</h2>
       <p>
         Dane zamówień przechowujemy przez okres wymagany przepisami podatkowymi i rachunkowymi (5 lat od końca roku, w którym
-        dokonano sprzedaży), a w zakresie roszczeń - do upływu okresu ich przedawnienia.
+        dokonano sprzedaży), a w zakresie roszczeń - do upływu okresu ich przedawnienia. Dane nieopłaconych rezerwacji
+        ścianki przechowujemy nie dłużej niż 12 miesięcy od terminu wejścia, a opłaconych - tak jak dane zamówień.
       </p>
 
       <h2>5. Twoje prawa</h2>

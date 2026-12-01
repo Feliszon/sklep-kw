@@ -99,6 +99,20 @@ export async function verifyTransaction({ sessionId, orderId, amount, currency }
   return res.ok && json?.data?.status === "success";
 }
 
+/** Odczytuje powiadomienie P24 (JSON albo formularz) z żądania webhooka. */
+export async function readNotification(request) {
+  const type = request.headers.get("content-type") || "";
+  if (type.includes("application/json")) return request.json();
+  const form = await request.formData();
+  const data = Object.fromEntries(form.entries());
+  for (const key of ["merchantId", "posId", "amount", "originAmount", "orderId", "methodId"]) {
+    if (data[key] !== undefined) data[key] = Number(data[key]);
+  }
+  return data;
+}
+
+export const NOTIFICATION_REQUIRED_FIELDS = ["merchantId", "posId", "sessionId", "amount", "currency", "orderId", "sign"];
+
 /** Weryfikuje podpis powiadomienia (webhook) od P24. */
 export function isNotificationSignatureValid(n) {
   const config = getP24Config();

@@ -2,7 +2,7 @@ import { SITE_URL } from "@/lib/site";
 
 export default function robots() {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/api", "/kasa", "/koszyk", "/platnosc"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/api", "/kasa", "/koszyk", "/platnosc", "/scianka/rezerwacja", "/scianka/karnet"] },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

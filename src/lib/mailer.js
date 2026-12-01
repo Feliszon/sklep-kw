@@ -26,7 +26,7 @@ function siteUrl() {
   return SITE_URL;
 }
 
-function escapeHtml(text) {
+export function escapeHtml(text) {
   return String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
@@ -58,7 +58,7 @@ function orderSummaryHtml(order) {
     <p style="font-size:14px"><strong>Dostawa:</strong> ${escapeHtml(deliveryText(order))}</p>`;
 }
 
-async function send({ to, subject, html, replyTo }) {
+export async function send({ to, subject, html, replyTo }) {
   const t = getTransporter();
   if (!t) {
     console.warn(`[mailer] SMTP nieskonfigurowane - pomijam maila "${subject}" do ${to}`);

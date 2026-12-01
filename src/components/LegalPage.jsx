@@ -1,11 +1,11 @@
 import { LEGAL_DRAFT } from "@/lib/seller";
 
-export default function LegalPage({ title, updated, children }) {
+export default function LegalPage({ title, updated, draft = LEGAL_DRAFT, children }) {
   return (
     <main className="fade-in mx-auto max-w-3xl px-4 py-14">
-      {LEGAL_DRAFT && (
+      {draft && (
         <p className="mb-8 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          Projekt dokumentu – wymaga weryfikacji i uzupełnienia przez Klub przed uruchomieniem sprzedaży.
+          Projekt dokumentu – wymaga weryfikacji i uzupełnienia przez Klub przed uruchomieniem.
         </p>
       )}
       <h1 className="font-[family-name:var(--font-display)] mb-2 text-3xl font-semibold uppercase tracking-wide text-black">

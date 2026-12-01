@@ -1,19 +1,12 @@
-import { isNotificationSignatureValid, verifyTransaction, getP24Config } from "@/lib/p24";
+import {
+  isNotificationSignatureValid,
+  verifyTransaction,
+  getP24Config,
+  readNotification,
+  NOTIFICATION_REQUIRED_FIELDS as REQUIRED_FIELDS,
+} from "@/lib/p24";
 import { getOrder, markOrderPaid, markOrderPaymentError } from "@/lib/orders";
 import { sendOrderConfirmedEmails } from "@/lib/mailer";
-
-const REQUIRED_FIELDS = ["merchantId", "posId", "sessionId", "amount", "currency", "orderId", "sign"];
-
-async function readNotification(request) {
-  const type = request.headers.get("content-type") || "";
-  if (type.includes("application/json")) return request.json();
-  const form = await request.formData();
-  const data = Object.fromEntries(form.entries());
-  for (const key of ["merchantId", "posId", "amount", "originAmount", "orderId", "methodId"]) {
-    if (data[key] !== undefined) data[key] = Number(data[key]);
-  }
-  return data;
-}
 
 /**
  * Powiadomienie od P24 o płatności (urlStatus). Jedyne autorytatywne źródło
