@@ -11,6 +11,7 @@ import {
   cancelBooking,
   preparePassVerification,
   confirmWithPass,
+  recordP24Session,
 } from "@/lib/wall";
 import { bookingPath, isValidBookingToken, isValidPassToken } from "@/lib/wall-links";
 import { registerTransaction, isP24Configured } from "@/lib/p24";
@@ -81,8 +82,10 @@ export async function payBookingAction(prevState, formData) {
     if (!isP24Configured()) {
       throw new BookingError("Płatności online są chwilowo niedostępne. Spróbuj później albo napisz do klubu.");
     }
+    const sessionId = `${booking.id}_${crypto.randomBytes(4).toString("hex")}`;
+    await recordP24Session(booking.id, sessionId);
     url = await registerTransaction({
-      sessionId: `${booking.id}_${crypto.randomBytes(4).toString("hex")}`,
+      sessionId,
       amount: Math.round(booking.price * 100),
       currency: "PLN",
       description: `Wejście ${WALL.name} ${booking.date} ${booking.start}`,

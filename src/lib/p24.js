@@ -99,6 +99,27 @@ export async function verifyTransaction({ sessionId, orderId, amount, currency }
   return res.ok && json?.data?.status === "success";
 }
 
+/**
+ * GET /transaction/by/sessionId - stan transakcji wprost z P24 (gdy webhook nie dotarł albo się spóźnia).
+ * Zwraca dane transakcji albo null, jeśli płatnik nie wszedł jeszcze na bramkę (404).
+ * status: 0 - brak płatności, 1 - wpłata czeka na verify, 2 - płatność zrealizowana, 3 - zwrócona.
+ */
+export async function getTransactionBySessionId(sessionId) {
+  const config = getP24Config();
+  assertConfigured(config);
+
+  const res = await fetch(`${config.baseUrl}/api/v1/transaction/by/sessionId/${encodeURIComponent(sessionId)}`, {
+    headers: { Authorization: authHeader(config.posId, config.apiKey) },
+    cache: "no-store",
+  });
+  if (res.status === 404) return null;
+  const json = await res.json().catch(() => null);
+  if (!res.ok || !json?.data) {
+    throw new Error(`Pobranie stanu transakcji P24 nie powiodło się (HTTP ${res.status}).`);
+  }
+  return json.data;
+}
+
 /** Odczytuje powiadomienie P24 (JSON albo formularz) z żądania webhooka. */
 export async function readNotification(request) {
   const type = request.headers.get("content-type") || "";

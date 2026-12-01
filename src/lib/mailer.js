@@ -62,6 +62,11 @@ export async function send({ to, subject, html, replyTo }) {
   const t = getTransporter();
   if (!t) {
     console.warn(`[mailer] SMTP nieskonfigurowane - pomijam maila "${subject}" do ${to}`);
+    // Lokalnie bez SMTP linki z maila (np. do rezerwacji, potwierdzenia karnetu) lądują w logu serwera.
+    if (process.env.NODE_ENV !== "production") {
+      const links = [...String(html).matchAll(/href="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"));
+      for (const link of new Set(links)) console.warn(`[mailer]   link: ${link}`);
+    }
     return;
   }
   try {

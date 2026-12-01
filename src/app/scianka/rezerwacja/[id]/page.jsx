@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getBooking, expireStaleBookings } from "@/lib/wall";
 import { isValidBookingToken } from "@/lib/wall-links";
 import { getAccessView } from "@/lib/lock";
+import { syncP24Payment } from "@/lib/wall-payments";
 import { WALL, formatDayLong, formatTime, formatDateTime, slotLabel, bookingStatusLabel } from "@/lib/wall-config";
 import { formatPrice } from "@/lib/shipping";
 import { SELLER } from "@/lib/seller";
@@ -33,6 +34,9 @@ const ENTRY_STEPS = [
 async function loadBooking(id, t) {
   let booking = await getBooking(id);
   if (!booking || !isValidBookingToken(id, t)) return null;
+
+  // Zanim uznamy rezerwację za nieopłaconą, pytamy P24 - webhook mógł się spóźnić albo nie dotrzeć.
+  booking = (await syncP24Payment(booking)) || booking;
 
   const now = Date.now();
   if (booking.status === "awaiting_payment" && booking.holdUntil <= now) {

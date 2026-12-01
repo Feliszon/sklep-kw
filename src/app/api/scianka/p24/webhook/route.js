@@ -1,12 +1,6 @@
-import {
-  isNotificationSignatureValid,
-  verifyTransaction,
-  getP24Config,
-  readNotification,
-  NOTIFICATION_REQUIRED_FIELDS,
-} from "@/lib/p24";
-import { getBooking, markBookingPaid, markBookingPaymentError } from "@/lib/wall";
-import { sendBookingConfirmedEmail } from "@/lib/wall-mailer";
+import { isNotificationSignatureValid, getP24Config, readNotification, NOTIFICATION_REQUIRED_FIELDS } from "@/lib/p24";
+import { getBooking } from "@/lib/wall";
+import { settleP24Payment } from "@/lib/wall-payments";
 
 /**
  * Powiadomienie P24 o płatności za wejście na ściankę (urlStatus z rejestracji w /scianka).
@@ -28,33 +22,20 @@ export async function POST(request) {
     console.error("P24 webhook (ścianka): nieznana rezerwacja", { sessionId: n.sessionId, orderId: n.orderId });
     return new Response("OK");
   }
-  if (booking.status === "confirmed") {
-    return new Response("OK"); // powtórzone powiadomienie albo już potwierdzone karnetem
-  }
-
-  const config = getP24Config();
-  const expectedAmount = Math.round(booking.price * 100);
-  if (Number(n.amount) !== expectedAmount || n.currency !== "PLN" || Number(n.merchantId) !== config.merchantId) {
-    console.error("P24 webhook (ścianka): kwota/waluta nie zgadza się z rezerwacją", { id: booking.id, expectedAmount, amount: n.amount });
-    await markBookingPaymentError(booking.id, `Niezgodna kwota: ${n.amount} gr zamiast ${expectedAmount} gr`);
+  if (Number(n.merchantId) !== getP24Config().merchantId) {
+    console.error("P24 webhook (ścianka): obcy merchantId", { id: booking.id, merchantId: n.merchantId });
     return new Response("OK");
   }
 
-  const verified = await verifyTransaction({
+  const result = await settleP24Payment(booking, {
     sessionId: n.sessionId,
     orderId: n.orderId,
     amount: n.amount,
     currency: n.currency,
-  }).catch((err) => {
-    console.error("P24 webhook (ścianka): błąd verify", err.message);
-    return false;
+    methodId: n.methodId,
   });
-  if (!verified) {
+  if (result.verified === false) {
     return new Response("Verification failed", { status: 500 }); // P24 ponowi powiadomienie
   }
-
-  const paid = await markBookingPaid(booking.id, { orderId: n.orderId, methodId: n.methodId });
-  if (paid) await sendBookingConfirmedEmail(paid);
-
   return new Response("OK");
 }

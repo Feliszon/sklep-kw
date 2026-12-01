@@ -276,6 +276,11 @@ export async function markBookingPaid(id, p24) {
   return result?.booking || null;
 }
 
+/** Zapamiętuje próbę płatności, żeby można było później zapytać P24 o jej stan. */
+export async function recordP24Session(id, sessionId) {
+  await bookingRef(id).child(`p24Sessions/${sessionId}`).set(Date.now());
+}
+
 export async function markBookingPaymentError(id, reason) {
   await patchBooking(id, { paymentError: reason, adminNote: `Błąd płatności: ${reason}` });
 }
