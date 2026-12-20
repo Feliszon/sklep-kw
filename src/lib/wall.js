@@ -25,7 +25,7 @@ import {
 // Własne węzły indeksowe zamiast orderByChild - dzięki temu nic nie zależy od indeksów w regułach bazy.
 const WALL_PATH = "wall";
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_RE = /^[^\s@;,<>()"\\[\]:]{1,64}@[a-z0-9.-]+\.[a-z]{2,}$/i; // bez znaków, które parser adresów nodemailera traktuje specjalnie (W2)
 const PHONE_RE = /^\+?[\d\s-]{9,15}$/;
 const UUID_RE = /^[0-9a-f-]{36}$/;
 const KEY_RE = /^[0-9a-f]{24}$/;
