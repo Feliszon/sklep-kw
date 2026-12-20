@@ -40,10 +40,23 @@ function authHeader(posId, apiKey) {
   return `Basic ${Buffer.from(`${posId}:${apiKey}`).toString("base64")}`;
 }
 
+// W5: na produkcji brak SITE_URL dawał urlStatus na localhost - P24 nie doręczyłby powiadomienia
+// i opłacone zamówienie nigdy nie zostałoby potwierdzone. Lepiej odmówić rejestracji płatności.
+function assertPublicUrls(payload) {
+  if (process.env.NODE_ENV !== "production") return;
+  for (const key of ["urlStatus", "urlReturn"]) {
+    const url = String(payload[key] || "");
+    if (!url.startsWith("https://") || /localhost|127\.0\.0\.1|ZMIEN/i.test(url)) {
+      throw new Error(`P24: ${key} musi być publicznym adresem https - ustaw SITE_URL. Obecnie: ${url || "(pusty)"}`);
+    }
+  }
+}
+
 /** Rejestruje transakcję i zwraca URL, na który przekierowujemy klienta. */
 export async function registerTransaction(payload) {
   const config = getP24Config();
   assertConfigured(config);
+  assertPublicUrls(payload);
 
   const sign = sha384(
     JSON.stringify({

@@ -1,14 +1,22 @@
 import Link from "next/link";
 import { logout } from "../actions";
 import { requireAdmin } from "@/lib/auth";
+import { getP24Config } from "@/lib/p24";
 
 const KW_GREEN = "#8DC63F";
 
 export default async function AdminPanelLayout({ children }) {
   await requireAdmin();
+  const p24Sandbox = !getP24Config().isProduction;
 
   return (
     <div className="min-h-screen bg-[#F2F2ED]">
+      {p24Sandbox && (
+        <div className="bg-amber-400 px-4 py-2 text-center text-sm font-semibold text-[#14140F]">
+          Przelewy24 w trybie SANDBOX (P24_ENV ≠ production) - płatności są testowe, nie wysyłaj towaru ani nie
+          wydawaj kodów za takie zamówienia.
+        </div>
+      )}
       <header className="border-b border-neutral-300 bg-[#14140F]">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
           <div className="flex items-center gap-8">
