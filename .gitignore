@@ -45,3 +45,8 @@ next-env.d.ts
 .env.local
 !.env.local.example
 firebase-debug.log
+
+# Firebase: klucze kont serwisowych (D2)
+*-firebase-adminsdk-*.json
+service-account*.json
+.firebase/

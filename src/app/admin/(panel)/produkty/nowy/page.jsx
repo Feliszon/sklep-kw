@@ -1,8 +1,10 @@
 import Link from "next/link";
 import ProductForm from "@/components/admin/ProductForm";
 import { getCategories } from "@/lib/shop-store";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function NewProductPage() {
+  await requireAdmin(); // K2: layout nie chroni strony przy częściowym renderowaniu
   const categories = await getCategories();
 
   return (

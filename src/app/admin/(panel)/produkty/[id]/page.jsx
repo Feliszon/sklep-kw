@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductForm from "@/components/admin/ProductForm";
 import { getProductById, getCategories } from "@/lib/shop-store";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function EditProductPage({ params }) {
+  await requireAdmin(); // K2: layout nie chroni strony przy częściowym renderowaniu
   const { id } = await params;
   const product = await getProductById(id);
   if (!product) return notFound();

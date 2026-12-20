@@ -2,7 +2,7 @@ import "server-only";
 import fs from "fs/promises";
 import path from "path";
 import crypto from "crypto";
-import { put } from "@vercel/blob";
+import { getBucket } from "./firebase-admin.js";
 
 const ALLOWED_TYPES = {
   "image/jpeg": ".jpg",
@@ -14,14 +14,43 @@ const ALLOWED_TYPES = {
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
 
 /**
- * Zapisuje zdjęcia produktu. Na Vercelu (BLOB_STORE_ID przy połączeniu OIDC albo BLOB_READ_WRITE_TOKEN) - do
- * Vercel Blob, bo system plików serwera jest tylko do odczytu. Lokalnie - do public/uploads.
+ * Publiczny adres pliku w Cloud Storage for Firebase. Token pobierania (firebaseStorageDownloadTokens)
+ * działa niezależnie od reguł Storage i uprawnień IAM bucketu - nie trzeba robić bucketu publicznym.
+ */
+export function storageDownloadUrl(bucketName, objectPath, token) {
+  return `https://firebasestorage.googleapis.com/v0/b/${bucketName}/o/${encodeURIComponent(objectPath)}?alt=media&token=${token}`;
+}
+
+/** Wgrywa plik do bucketu i zwraca jego publiczny URL. */
+export async function uploadToBucket(bucket, objectPath, buffer, contentType) {
+  const token = crypto.randomUUID();
+  await bucket.file(objectPath).save(buffer, {
+    resumable: false,
+    contentType,
+    metadata: {
+      cacheControl: "public, max-age=31536000, immutable", // nazwy plików są unikalne
+      metadata: { firebaseStorageDownloadTokens: token },
+    },
+  });
+  return storageDownloadUrl(bucket.name, objectPath, token);
+}
+
+/**
+ * Zapisuje zdjęcia produktu w Cloud Storage for Firebase (folder products/).
+ * Lokalnie, bez skonfigurowanego bucketu, zapisuje do public/uploads (tylko development -
+ * na App Hosting system plików jest tylko do odczytu).
  * Zwraca listę publicznych URL-i.
  */
 export async function saveProductImages(files, slugBase) {
   const realFiles = files.filter((f) => f && typeof f.arrayBuffer === "function" && f.size > 0);
-  const urls = [];
+  if (realFiles.length === 0) return [];
 
+  const bucket = getBucket();
+  if (!bucket && process.env.NODE_ENV === "production") {
+    throw new Error("Brak bucketu Cloud Storage - ustaw FIREBASE_STORAGE_BUCKET albo utwórz Storage w konsoli Firebase.");
+  }
+
+  const urls = [];
   for (const file of realFiles) {
     const ext = ALLOWED_TYPES[file.type];
     if (!ext) throw new Error(`Nieobsługiwany format pliku „${file.name}” - użyj JPG, PNG lub WebP.`);
@@ -30,9 +59,8 @@ export async function saveProductImages(files, slugBase) {
     const filename = `${slugBase || "produkt"}-${Date.now()}-${crypto.randomBytes(3).toString("hex")}${ext}`;
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    if (process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID) {
-      const blob = await put(`products/${filename}`, buffer, { access: "public", contentType: file.type });
-      urls.push(blob.url);
+    if (bucket) {
+      urls.push(await uploadToBucket(bucket, `products/${filename}`, buffer, file.type));
     } else {
       const dir = path.join(process.cwd(), "public", "uploads");
       await fs.mkdir(dir, { recursive: true });

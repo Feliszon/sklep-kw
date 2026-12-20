@@ -14,7 +14,7 @@ function emptyVariant() {
 const MAX_IMAGE_DIMENSION = 2000;
 
 // Zmniejsza zdjęcie w przeglądarce (WebP, max 2000 px), żeby zmieścić się w limicie
-// rozmiaru żądania na Vercelu (4,5 MB). Przy błędzie zwraca oryginał.
+// bodySizeLimit Server Actions (next.config.mjs) i oszczędzić transfer. Przy błędzie zwraca oryginał.
 async function shrinkImage(file) {
   if (!file.type.startsWith("image/") || file.type === "image/gif") return file;
   try {

@@ -3,6 +3,7 @@ import { listOrders, expireStaleOrders } from "@/lib/orders";
 import { ORDER_STATUS } from "@/lib/order-status";
 import { formatPrice } from "@/lib/shipping";
 import StatusBadge from "./StatusBadge";
+import { requireAdmin } from "@/lib/auth";
 
 const FILTERS = [
   { id: "todo", label: "Do realizacji", statuses: ["paid", "cash_pending", "payment_error"] },
@@ -17,6 +18,7 @@ function formatDate(ts) {
 }
 
 export default async function AdminOrdersPage({ searchParams }) {
+  await requireAdmin(); // K2: layout nie chroni strony przy częściowym renderowaniu
   const { filtr } = await searchParams;
   const filter = FILTERS.find((f) => f.id === filtr) || FILTERS[0];
 

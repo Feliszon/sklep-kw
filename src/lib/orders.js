@@ -10,7 +10,7 @@ const ORDERS_PATH = "orders";
 const PAYMENT_TIMEOUT_MS = 30 * 60 * 1000;
 const MAX_QTY_PER_LINE = 50;
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_RE = /^[^\s@;,<>()"\\[\]:]{1,64}@[a-z0-9.-]+\.[a-z]{2,}$/i; // bez znaków, które parser adresów nodemailera traktuje specjalnie (W2)
 const POSTAL_RE = /^\d{2}-\d{3}$/;
 const LOCKER_RE = /^[A-Z0-9-]{4,15}$/;
 

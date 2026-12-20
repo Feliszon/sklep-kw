@@ -12,6 +12,7 @@ import {
   bookingStatusLabel,
 } from "@/lib/wall-config";
 import { CancelBookingButton, BookingNoteForm, BlockSlotForm, LockSettingsForm } from "./WallForms";
+import { requireAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +36,7 @@ function methodLabel(b) {
 }
 
 export default async function AdminWallPage({ searchParams }) {
+  await requireAdmin(); // K2: layout nie chroni strony przy częściowym renderowaniu
   const { dzien } = await searchParams;
   const date = isValidDate(dzien) ? dzien : warsawDate();
 

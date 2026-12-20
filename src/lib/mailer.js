@@ -61,7 +61,8 @@ function orderSummaryHtml(order) {
 export async function send({ to, subject, html, replyTo }) {
   const t = getTransporter();
   if (!t) {
-    console.warn(`[mailer] SMTP nieskonfigurowane - pomijam maila "${subject}" do ${to}`);
+    // Bez adresu odbiorcy w logu (D1, RODO) - temat zawiera numer zamówienia/rezerwacji.
+    console.warn(`[mailer] SMTP nieskonfigurowane - pomijam maila "${subject}"`);
     // Lokalnie bez SMTP linki z maila (np. do rezerwacji, potwierdzenia karnetu) lądują w logu serwera.
     if (process.env.NODE_ENV !== "production") {
       const links = [...String(html).matchAll(/href="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"));
@@ -79,7 +80,7 @@ export async function send({ to, subject, html, replyTo }) {
     });
   } catch (err) {
     // Mail to dodatek - jego błąd nie może zepsuć zamówienia ani webhooka.
-    console.error(`[mailer] Nie udało się wysłać "${subject}" do ${to}:`, err.message);
+    console.error(`[mailer] Nie udało się wysłać "${subject}":`, err.message);
   }
 }
 
