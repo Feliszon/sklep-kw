@@ -2,10 +2,12 @@ import Link from "next/link";
 import { listPasses } from "@/lib/wall";
 import { warsawDate } from "@/lib/wall-config";
 import { PassForm, DeletePassButton } from "../WallForms";
+import { requireAdmin } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPassesPage() {
+  await requireAdmin(); // K2: layout nie chroni strony przy częściowym renderowaniu
   const passes = await listPasses();
   const today = warsawDate();
 

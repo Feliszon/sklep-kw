@@ -5,6 +5,7 @@ import { ADMIN_TRANSITIONS } from "@/lib/order-status";
 import { formatPrice } from "@/lib/shipping";
 import StatusBadge from "../StatusBadge";
 import OrderActions from "./OrderActions";
+import { requireAdmin } from "@/lib/auth";
 
 function formatDate(ts) {
   return ts
@@ -13,6 +14,7 @@ function formatDate(ts) {
 }
 
 export default async function AdminOrderPage({ params }) {
+  await requireAdmin(); // K2: layout nie chroni strony przy częściowym renderowaniu
   const { id } = await params;
   const order = await getOrder(id);
   if (!order) notFound();

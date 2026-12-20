@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { getAllProducts } from "@/lib/shop-store";
 import DeleteButton from "./DeleteButton";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function AdminProductsPage() {
+  await requireAdmin(); // K2: layout nie chroni strony przy częściowym renderowaniu
   const products = await getAllProducts();
 
   return (

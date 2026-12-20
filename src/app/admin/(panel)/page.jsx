@@ -3,10 +3,12 @@ import { getAllProducts, getCategories } from "@/lib/shop-store";
 import { listOrders } from "@/lib/orders";
 import { listBookingsForDate } from "@/lib/wall";
 import { warsawDate } from "@/lib/wall-config";
+import { requireAdmin } from "@/lib/auth";
 
 const LOW_STOCK_THRESHOLD = 2;
 
 export default async function AdminDashboardPage() {
+  await requireAdmin(); // K2: layout nie chroni strony przy częściowym renderowaniu
   const [products, categories, orders, wallToday] = await Promise.all([
     getAllProducts(),
     getCategories(),

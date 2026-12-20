@@ -1,8 +1,10 @@
 import { getCategoryUsage } from "@/lib/shop-store";
 import AddCategoryForm from "./AddCategoryForm";
 import CategoryRow from "./CategoryRow";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function AdminCategoriesPage() {
+  await requireAdmin(); // K2: layout nie chroni strony przy częściowym renderowaniu
   const categories = await getCategoryUsage();
 
   return (
