@@ -2,7 +2,7 @@
 const nextConfig = {
   experimental: {
     serverActions: {
-      // Vercel i tak odrzuca żądania > 4,5 MB - zdjęcia są zmniejszane w przeglądarce.
+      // Zdjęcia są zmniejszane w przeglądarce (ProductForm), a pojedynczy plik ma limit 4 MB (uploads.js).
       bodySizeLimit: "4mb",
     },
   },

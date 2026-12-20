@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// Zdjęcia produktów wgrywa wyłącznie serwer (Admin SDK omija reguły), a sklep wyświetla je
+// przez adresy z tokenem pobierania (uploads.js), które działają niezależnie od reguł.
+// Bezpośredni dostęp z przeglądarek (Firebase JS SDK) jest więc niepotrzebny - blokujemy wszystko.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

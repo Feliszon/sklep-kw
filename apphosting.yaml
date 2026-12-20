@@ -1,0 +1,73 @@
+# Konfiguracja Firebase App Hosting (backend sklepu KW Poznań).
+# Dokumentacja: https://firebase.google.com/docs/app-hosting/configure
+# Wartości ustawione w konsoli Firebase mają pierwszeństwo przed tym plikiem.
+
+runConfig:
+  # Mały ruch - zero instancji, gdy nikt nie wchodzi, i górny limit jako zabezpieczenie kosztów.
+  minInstances: 0
+  maxInstances: 3
+  concurrency: 80
+  cpu: 1
+  memoryMiB: 512
+
+env:
+  # --- Adres strony (bez ukośnika na końcu) ---
+  # Najpierw adres backendu z konsoli (…hosted.app), po podpięciu domeny: https://sklep.kw.poznan.pl
+  # Dopóki tu jest ZMIEN, płatności P24 odmówią rejestracji (zabezpieczenie w src/lib/p24.js).
+  - variable: SITE_URL
+    value: https://ZMIEN-NA-ADRES-BACKENDU.hosted.app
+    availability:
+      - BUILD
+      - RUNTIME
+
+  # --- Firebase ---
+  # databaseURL i storageBucket App Hosting podaje sam w FIREBASE_CONFIG. Odkomentuj tylko,
+  # gdyby baza lub bucket były w innym projekcie albo nie zostały wykryte.
+  # - variable: FIREBASE_DATABASE_URL
+  #   value: https://kw-poznan-b4ddc-default-rtdb.europe-west1.firebasedatabase.app
+  # - variable: FIREBASE_STORAGE_BUCKET
+  #   value: kw-poznan-b4ddc.firebasestorage.app
+
+  # --- Przelewy24 ---
+  # sandbox | production. Na production muszą być też produkcyjne klucze w sekretach poniżej.
+  - variable: P24_ENV
+    value: sandbox
+  - variable: P24_MERCHANT_ID
+    secret: p24-merchant-id
+  - variable: P24_POS_ID
+    secret: p24-pos-id
+  - variable: P24_API_KEY
+    secret: p24-api-key
+  - variable: P24_CRC_KEY
+    secret: p24-crc-key
+
+  # --- Panel admina ---
+  - variable: ADMIN_PASSWORD
+    secret: admin-password
+  # min. 32 znaki; podpisuje też linki do rezerwacji ścianki - zmiana unieważnia wysłane linki
+  - variable: ADMIN_SESSION_SECRET
+    secret: admin-session-secret
+
+  # --- Cron (Cloud Scheduler → /api/cron/wygaszanie) ---
+  - variable: CRON_SECRET
+    secret: cron-secret
+
+  # --- E-maile (SMTP Google Workspace) ---
+  - variable: SMTP_HOST
+    value: smtp.gmail.com
+  - variable: SMTP_PORT
+    value: "465"
+  # login konta Workspace, na którym jest alias sklep@kw.poznan.pl
+  - variable: SMTP_USER
+    secret: smtp-user
+  # hasło aplikacji tego konta (wymaga weryfikacji dwuetapowej)
+  - variable: SMTP_PASSWORD
+    secret: smtp-password
+  - variable: MAIL_FROM
+    value: "Sklep KW Poznań <sklep@kw.poznan.pl>"
+  # na ten adres przychodzą powiadomienia o nowych zamówieniach
+  - variable: SHOP_NOTIFY_EMAIL
+    value: klub@kw.poznan.pl
+  # opcjonalnie: osobny adres dla ścianki (zwroty za odwołane wejścia); domyślnie SHOP_NOTIFY_EMAIL
+  # - variable: WALL_NOTIFY_EMAIL
+  #   value: scianka@kw.poznan.pl

@@ -47,7 +47,7 @@ export default function PolitykaPrywatnosciPage() {
       <ul>
         <li>PayPro S.A. (Przelewy24) - w zakresie potrzebnym do obsługi płatności online;</li>
         <li>InPost lub firma kurierska - w zakresie potrzebnym do doręczenia przesyłki;</li>
-        <li>dostawcom usług IT, z których korzystamy: hosting strony (Vercel Inc.), baza danych (Google Firebase), poczta e-mail.</li>
+        <li>dostawcom usług IT, z których korzystamy: hosting strony, baza danych i przechowywanie zdjęć (Google - Firebase), poczta e-mail (Google Workspace).</li>
       </ul>
       <p>
         Niektórzy dostawcy usług IT mogą przetwarzać dane poza Europejskim Obszarem Gospodarczym (USA). Odbywa się to na podstawie
